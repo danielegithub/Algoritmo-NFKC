@@ -1,87 +1,13 @@
-## Esempio equivalente in Python
+# Sommario
 
-Anche in Python possiamo fare la stessa cosa, ma in modo ancora più semplice!
-
-### 1. La tabella delle sostituzioni
-
-Invece di una struct, usiamo una lista di coppie (tupla): ogni coppia dice "se trovi questo simbolo, sostituiscilo con quest’altro".
-
-```python
-maps = [
-  ("½", "1/2"),
-  ("⁵", "5"),
-  ("Ⅷ", "VIII"),
-  ("è", "e`"),
-  ("ℌ", "H"),
-]
-```
-
-### 2. La funzione di normalizzazione
-
-La funzione prende una frase e, per ogni regola nella tabella, sostituisce il simbolo strano con quello normale:
-
-```python
-def normalize_nfkc(text):
-  for src, dst in maps:
-    text = text.replace(src, dst)
-  return text
-```
-
-### 3. Esempi pratici
-
-Ecco come funziona con alcune frasi:
-
-```python
-examples = [
-  "caffè",
-  "Ho mangiato ½ mela",
-  "Potenza: 2⁵",
-  "Simbolo: ℌello",
-  "Romano: Ⅷ",
-]
-
-for example in examples:
-  normalized = normalize_nfkc(example)
-  print(f"Originale : {example}")
-  print(f"Normalizzato: {normalized}\n")
-```
-
-### 4. Perché è ancora più facile?
-
-In Python non servono puntatori o struct: le stringhe e le liste fanno già tutto il lavoro "magico" per noi. Così il codice è più corto e facile da leggere, ma il concetto è lo stesso!
-
-## Come funziona il nostro esempio in C?
-
-Per spiegare la normalizzazione, abbiamo scritto un piccolo programma in C. Ecco i concetti chiave spiegati:
-
-### 1. La tabella delle sostituzioni
-
-Abbiamo creato una piccola "tabella" (un array di struct Map) dove scriviamo tutte le regole di sostituzione che vogliamo insegnare al programma.
-Naturalmente, le grosse aziende che hanno letto tutta wikipedia e milioni di libri, siti e documenti, hanno delle mappe immense
-Ad esempio:
-
-```c
-static Map maps[] = {
-  {"\xC2\xBD", "1/2"},     // ½
-  {"\xE2\x81\xB5", "5"},   // ⁵
-  {NULL, NULL}
-};
-```
-
-### 4. L’algoritmo passo-passo
-
-1. Prende una lettera (o simbolo) alla volta dalla frase.
-2. Controlla se quella lettera è nella tabella delle sostituzioni.
-3. Se la trova, la sostituisce con la versione "normale".
-4. Se non la trova, la copia così com’è.
-5. Continua fino alla fine della frase.
-
-Così, anche se qualcuno scrive "Ho mangiato ½ mela", il programma trasforma tutto in "Ho mangiato 1/2 mela".
-
-### 5. Perché è utile?
-
-Questo esempio è molto semplice, ma mostra come si può "insegnare" a un computer a riconoscere e sistemare simboli strani, proprio come fa NFKC per le intelligenze artificiali vere!
-
+- [Cos’è NFKC?](#cosè-nfkc)
+- [Esempio equivalente in Python](#esempio-equivalente-in-python)
+- [Come funziona il nostro esempio in C?](#come-funziona-il-nostro-esempio-in-c)
+- [Il problema dei "Gemelli Diversi"](#1-il-problema-dei-gemelli-diversi)
+- [Perché proprio NFKC? (La "K" fa la differenza)](#2-perché-proprio-nfkc-la-k-fa-la-differenza)
+- [Cosa succederebbe senza NFKC?](#3-cosa-succederebbe-senza-nfkc)
+- [Curiosità tecnica](#curiosità-tecnica)
+- [Approccio matematico](#approccio-matematico)
 # Algoritmo NFKC
 
 ## Cos’è NFKC?
@@ -190,4 +116,88 @@ NFKC è una funzione che prende tutti gli elementi che appartengono alla stessa 
 
 ---
 
-Se vuoi altri esempi o chiarimenti, chiedi pure!
+
+## Esempio Python
+
+### 1. La tabella delle sostituzioni
+
+Invece di una struct, usiamo una lista di coppie (tupla): ogni coppia dice "se trovi questo simbolo, sostituiscilo con quest’altro".
+
+```python
+maps = [
+  ("½", "1/2"),
+  ("⁵", "5"),
+  ("Ⅷ", "VIII"),
+  ("è", "e`"),
+  ("ℌ", "H"),
+]
+```
+
+### 2. La funzione di normalizzazione
+
+La funzione prende una frase e, per ogni regola nella tabella, sostituisce il simbolo strano con quello normale:
+
+```python
+def normalize_nfkc(text):
+  for src, dst in maps:
+    text = text.replace(src, dst)
+  return text
+```
+
+### 3. Esempi pratici
+
+Ecco come funziona con alcune frasi:
+
+```python
+examples = [
+  "caffè",
+  "Ho mangiato ½ mela",
+  "Potenza: 2⁵",
+  "Simbolo: ℌello",
+  "Romano: Ⅷ",
+]
+
+for example in examples:
+  normalized = normalize_nfkc(example)
+  print(f"Originale : {example}")
+  print(f"Normalizzato: {normalized}\n")
+```
+
+### 4. Perché è ancora più facile?
+
+In Python non servono puntatori o struct: le stringhe e le liste fanno già tutto il lavoro "magico" per noi. Così il codice è più corto e facile da leggere, ma il concetto è lo stesso!
+
+## Come funziona il nostro esempio in C?
+
+Per spiegare la normalizzazione, abbiamo scritto un piccolo programma in C. Ecco i concetti chiave spiegati:
+
+### 1. La tabella delle sostituzioni
+
+Abbiamo creato una piccola "tabella" (un array di struct Map) dove scriviamo tutte le regole di sostituzione che vogliamo insegnare al programma.
+Naturalmente, le grosse aziende che hanno letto tutta wikipedia e milioni di libri, siti e documenti, hanno delle mappe immense.
+
+> **Nota:** Nel nostro esempio la tabella è piccola per semplicità didattica, ma nella realtà le aziende che addestrano IA su testi di tutto il mondo usano database di mapping enormi, che coprono praticamente ogni carattere Unicode esistente. Questo permette di normalizzare testi provenienti da qualsiasi lingua o fonte, proprio come fanno i grandi modelli linguistici.
+Ad esempio:
+
+```c
+static Map maps[] = {
+  {"\xC2\xBD", "1/2"},     // ½
+  {"\xE2\x81\xB5", "5"},   // ⁵
+  {NULL, NULL}
+};
+```
+
+### 4. L’algoritmo passo-passo
+
+1. Prende una lettera (o simbolo) alla volta dalla frase.
+2. Controlla se quella lettera è nella tabella delle sostituzioni.
+3. Se la trova, la sostituisce con la versione "normale".
+4. Se non la trova, la copia così com’è.
+5. Continua fino alla fine della frase.
+
+Così, anche se qualcuno scrive "Ho mangiato ½ mela", il programma trasforma tutto in "Ho mangiato 1/2 mela".
+
+### 5. Perché è utile?
+
+Questo esempio è molto semplice, ma mostra come si può "insegnare" a un computer a riconoscere e sistemare simboli strani, proprio come fa NFKC per le intelligenze artificiali vere!
+
