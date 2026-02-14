@@ -1,0 +1,31 @@
+# Esegubili e oggetti compilati
+*.exe
+*.o
+*.obj
+*.out
+*.dll
+*.so
+*.a
+*.pyc
+__pycache__/
+
+# File temporanei
+*~
+*.swp
+.DS_Store
+Thumbs.db
+
+# Cartelle di build
+/build/
+/dist/
+
+# File di test e log
+*.log
+*.tmp
+
+# Visual Studio Code
+.vscode/
+
+# Python virtual env
+venv/
+ENV/
